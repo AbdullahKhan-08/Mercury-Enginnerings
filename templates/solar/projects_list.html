@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}Projects — Mercury Engineerings{% endblock %}
+{% block page_title %}Projects{% endblock %}
+{% block page_subtitle %}Every solar project with cost breakdown and profit{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>All Projects</h2>
+      <div class="sub">{{ projects.count }} projects</div>
+    </div>
+    <button class="btn btn-primary"
+      onclick='openCreateModal({formId:"projectForm", modalId:"projectModal", titleId:"projectModalTitle", title:"Add New Project", url:"{% url "solar:project_create" %}"})'>
+    + Add Project
+    </button>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <select name="status" onchange="this.form.submit()">
+      <option value="">All Status</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="payment_status" onchange="this.form.submit()">
+      <option value="">All Payment Status</option>
+      {% for value, label in payment_choices %}
+      <option value="{{ value }}" {% if selected_payment == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="salesperson" onchange="this.form.submit()">
+      <option value="">All Salespersons</option>
+      {% for sp in salespersons %}
+      <option value="{{ sp.pk }}" {% if selected_salesperson == sp.pk|stringformat:"s" %}selected{% endif %}>{{ sp.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+
+  <table>
+    <thead>
+      <tr><th>Client</th><th>Salesperson</th><th>Status</th><th>Payment</th><th>Total Cost</th><th>Profit</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for p in projects %}
+      <tr>
+        <td>
+          <div class="cell-strong-inner">
+            <a href="{% url 'solar:client_list' %}?highlight={{ p.client.pk }}#client-row-{{ p.client.pk }}" style="color:inherit; text-decoration:none;">
+              <b>{{ p.client.name|default:"—" }}</b>
+            </a>
+            <span>{{ p.client.location|default:"" }}</span>
+          </div>
+        </td>
+        <td>{{ p.client.salesperson.name|default:"—" }}</td>
+        <td><span class="badge {{ p.status }}">{{ p.get_status_display }}</span></td>
+        <td><span class="badge {{ p.payment_status }}">{{ p.get_payment_status_display }}</span></td>
+        <td>Rs. {{ p.cost.total_cost|default:0 }}</td>
+        <td class="profit">Rs. {{ p.cost.profit|default:0 }}</td>
+        <td>
+          {% if p.client.contact_number %}
+          <a class="icon-btn whatsapp" href="https://wa.me/{{ p.client.contact_number }}" target="_blank" title="WhatsApp">✆</a>
+          {% endif %}
+          <button class="icon-btn"
+            onclick='openEditModal({formId:"projectForm", modalId:"projectModal", titleId:"projectModalTitle", title:"Edit Project",
+            url:"{% url "solar:project_update" p.pk %}",
+            values:{client:"{{ p.client_id|default:"" }}", status:"{{ p.status }}", payment_status:"{{ p.payment_status }}", project_type:"{{ p.project_type|default:"" }}", total_project_cost:"{{ p.total_project_cost|default:0 }}", panels:"{{ p.cost.panels|default:0 }}", structure:"{{ p.cost.structure|default:0 }}", electrical:"{{ p.cost.electrical|default:0 }}", labor:"{{ p.cost.labor|default:0 }}", transportation:"{{ p.cost.transportation|default:0 }}", net_metering:"{{ p.cost.net_metering|default:0 }}", battery:"{{ p.cost.battery|default:0 }}", inverter:"{{ p.cost.inverter|default:0 }}"}})'
+            title="Edit">✎</button>
+          <form method="post" action="{% url 'solar:project_delete' p.pk %}" style="display:inline">
+            {% csrf_token %}
+            <button class="icon-btn danger" title="Delete" onclick="return confirm('Delete this project?')">🗑</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="empty-note">No projects yet — add your first one.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<!-- Add / Edit Project Modal -->
+<div class="overlay" id="projectModal">
+  <div class="modal wide" id="projectModalScope">
+    <div class="modal-head">
+      <h3 id="projectModalTitle">Add New Project</h3>
+      <div class="close-x" onclick="closeModal('projectModal')">✕</div>
+    </div>
+
+    <form method="post" id="projectForm" action="{% url 'solar:project_create' %}">
+      {% csrf_token %}
+
+      <div class="grid2">
+        <div class="field"><label>Client</label>{{ project_form.client }}</div>
+        <div class="field"><label>Project Type</label>{{ project_form.project_type }}</div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Status</label>{{ project_form.status }}</div>
+        <div class="field"><label>Payment Status</label>{{ project_form.payment_status }}</div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-label">Cost Breakdown</div>
+      <div class="grid2">
+        <div class="field"><label>Panels</label>{{ cost_form.panels }}</div>
+        <div class="field"><label>Structure</label>{{ cost_form.structure }}</div>
+        <div class="field"><label>Electrical</label>{{ cost_form.electrical }}</div>
+        <div class="field"><label>Labor</label>{{ cost_form.labor }}</div>
+        <div class="field"><label>Transportation</label>{{ cost_form.transportation }}</div>
+        <div class="field"><label>Net Metering</label>{{ cost_form.net_metering }}</div>
+        <div class="field"><label>Battery</label>{{ cost_form.battery }}</div>
+        <div class="field"><label>Inverter</label>{{ cost_form.inverter }}</div>
+      </div>
+      <div class="field">
+      <label>Assign Salesperson</label>
+      <div style="display:flex; gap:6px;">
+        <select name="salesperson_quick" id="salespersonQuickSelect" style="flex:1;">
+          <option value="">— Keep client's current salesperson —</option>
+          {% for sp in salespersons %}
+          <option value="{{ sp.pk }}">{{ sp.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="toggleQuickAddSalesperson()">+</button>
+      </div>
+    </div>
+    <div id="quickAddSalespersonBox" style="display:none; gap:6px; margin-top:6px;">
+      <input type="text" id="quickSpName" placeholder="New salesperson name"
+        style="flex:1; padding:8px 10px; border-radius:7px; border:1px solid var(--border); font-size:12.5px;" />
+      <button type="button" class="btn btn-teal btn-sm" onclick="quickAddSalesperson()">Add</button>
+    </div>
+
+      <div class="divider"></div>
+      <div class="field"><label>Total Project Cost (received)</label>{{ project_form.total_project_cost }}</div>
+
+      <div class="calc-row"><span>Total Cost</span><b class="total-cost-out">Rs. 0</b></div>
+      <div class="calc-row profit-row"><span>Profit</span><b class="profit-out">Rs. 0</b></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('projectModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Project</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>initCostCalculator('#projectModalScope');</script>
+{% endblock %}

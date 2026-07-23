@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Import Excel — Mercury Engineerings{% endblock %}
+{% block page_title %}Import Excel{% endblock %}
+{% block page_subtitle %}Bulk-upload project data straight into the database{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Upload File</h2>
+      <div class="sub">.xlsx files only, matching the template columns below</div>
+    </div>
+    <a class="btn btn-ghost" href="{% url 'solar:download_template' %}">⇩ Download Template</a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" id="importForm">
+    {% csrf_token %}
+    <div class="dropzone" id="dz">
+      <div class="dz-icon">⇪</div>
+      <div class="dz-title">Click to browse or drag your Excel file here</div>
+      <div class="dz-sub" id="dzStatus">Supports .xlsx — max 10MB</div>
+    </div>
+    <input type="file" name="excel_file" id="fileInput" accept=".xlsx" style="display:none" required />
+
+    <ol class="step-list">
+      <li><span class="num">1</span> Download the template so your columns match exactly.</li>
+      <li><span class="num">2</span> Fill in your rows — one row per project.</li>
+      <li><span class="num">3</span> Upload the file above, then review the import summary below.</li>
+    </ol>
+
+    <div class="modal-actions" style="margin-top:16px; max-width:280px;">
+      <button type="reset" class="btn btn-ghost">Cancel</button>
+      <button type="submit" class="btn btn-primary">Upload &amp; Import</button>
+    </div>
+  </form>
+</section>
+
+{% if results is not None %}
+<section class="panel">
+  <div class="panel-head">
+    <div><h2>Import Summary</h2></div>
+  </div>
+
+  <div class="filter-bar">
+    <span class="badge completed">{{ success_count }} Imported</span>
+    <span class="badge cancelled">{{ fail_count }} Failed</span>
+  </div>
+
+  <table>
+    <thead><tr><th>Row</th><th>Client</th><th>Result</th><th>Message</th></tr></thead>
+    <tbody>
+      {% for r in results %}
+      <tr>
+        <td>{{ r.row }}</td>
+        <td>{{ r.client }}</td>
+        <td>
+          {% if r.success %}<span class="badge completed">Success</span>
+          {% else %}<span class="badge cancelled">Failed</span>{% endif %}
+        </td>
+        <td>{{ r.message }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>initDropzone('dz', 'fileInput', 'dzStatus');</script>
+{% endblock %}

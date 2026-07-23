@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Salespersons — Mercury Engineerings{% endblock %}
+{% block page_title %}Salespersons{% endblock %}
+{% block page_subtitle %}Team members handling client deals{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Salesperson List</h2>
+      <div class="sub">{{ salespersons.count }} team members</div>
+    </div>
+    <button class="btn btn-primary"
+      onclick='openCreateModal({formId:"spForm", modalId:"spModal", titleId:"spModalTitle", title:"Add Salesperson", url:"{% url "solar:salesperson_create" %}"})'>
+    + Add Salesperson
+    </button>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Contact</th><th>Email</th><th>Status</th><th>Clients</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for sp in salespersons %}
+      <tr id="salesperson-row-{{ sp.pk }}">
+      <td><div class="cell-strong-inner"><b>{{ sp.name|default:"—" }}</b></div></td>
+      <td>{{ sp.contact_number|default:"—" }}</td>
+      <td>{{ sp.email|default:"—" }}</td>
+      <td><span class="badge {{ sp.status }}">{{ sp.get_status_display }}</span></td>
+      <td>{{ sp.client_count }}</td>
+      <td>
+        <button class="icon-btn"
+      onclick='openEditModal({formId:"spForm", modalId:"spModal", titleId:"spModalTitle", title:"Edit Salesperson",
+      url:"{% url "solar:salesperson_update" sp.pk %}",
+      values:{name:"{{ sp.name|default:""|escapejs }}", contact_number:"{{ sp.contact_number|default:""|escapejs }}", email:"{{ sp.email|default:""|escapejs }}", status:"{{ sp.status }}"}})'
+      title="Edit">✎</button>
+    <form method="post" action="{% url 'solar:salesperson_delete' sp.pk %}" style="display:inline">
+      {% csrf_token %}
+      <button class="icon-btn danger" title="Delete" onclick="return confirm('Delete this salesperson?')">🗑</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty-note">No salespersons yet — add your first one.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<div class="overlay" id="spModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="spModalTitle">Add Salesperson</h3>
+      <div class="close-x" onclick="closeModal('spModal')">✕</div>
+    </div>
+
+    <form method="post" id="spForm" action="{% url 'solar:salesperson_create' %}">
+      {% csrf_token %}
+      <div class="field"><label>Full Name</label>{{ form.name }}</div>
+      <div class="field"><label>Contact Number</label>{{ form.contact_number }}</div>
+      <div class="field"><label>Email</label>{{ form.email }}</div>
+      <div class="field"><label>Status</label>{{ form.status }}</div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('spModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Salesperson</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

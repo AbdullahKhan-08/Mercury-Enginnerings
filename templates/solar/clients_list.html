@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Clients — Mercury Engineerings{% endblock %}
+{% block page_title %}Clients{% endblock %}
+{% block page_subtitle %}All customers, their location and assigned salesperson{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Client List</h2>
+      <div class="sub">{{ clients.count }} clients total</div>
+    </div>
+    <button class="btn btn-primary"
+      onclick='openCreateModal({formId:"clientForm", modalId:"clientModal", titleId:"clientModalTitle", title:"Add Client", url:"{% url "solar:client_create" %}"})'>
+    + Add Client
+    </button>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Client Name</th><th>Location</th><th>Salesperson</th><th>Contact</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+{% for c in clients %}
+<tr id="client-row-{{ c.pk }}">
+  <td><div class="cell-strong-inner"><b>{{ c.name|default:"—" }}</b></div></td>
+  <td>{{ c.location|default:"—" }}</td>
+  <td>
+    {% if c.salesperson %}
+    <a href="{% url 'solar:salesperson_list' %}?highlight={{ c.salesperson.pk }}#salesperson-row-{{ c.salesperson.pk }}" style="color:var(--navy); text-decoration:underline;">{{ c.salesperson.name }}</a>
+    {% else %}Unassigned{% endif %}
+  </td>
+  <td>{{ c.contact_number|default:"—" }}</td>
+  <td>
+    {% if c.contact_number %}
+    <a class="icon-btn whatsapp" href="https://wa.me/{{ c.contact_number }}" target="_blank" title="WhatsApp">✆</a>
+    {% endif %}
+    <button class="icon-btn"
+      onclick='openEditModal({formId:"clientForm", modalId:"clientModal", titleId:"clientModalTitle", title:"Edit Client",
+      url:"{% url "solar:client_update" c.pk %}",
+      values:{name:"{{ c.name|default:""|escapejs }}", location:"{{ c.location|default:""|escapejs }}", contact_number:"{{ c.contact_number|default:""|escapejs }}", salesperson:"{{ c.salesperson_id|default:"" }}"}})'
+      title="Edit">✎</button>
+    <form method="post" action="{% url 'solar:client_delete' c.pk %}" style="display:inline">
+      {% csrf_token %}
+      <button class="icon-btn danger" title="Delete" onclick="return confirm('Delete this client?')">🗑</button>
+    </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="empty-note">No clients yet — add your first one.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<div class="overlay" id="clientModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="clientModalTitle">Add Client</h3>
+      <div class="close-x" onclick="closeModal('clientModal')">✕</div>
+    </div>
+
+    <form method="post" id="clientForm" action="{% url 'solar:client_create' %}">
+      {% csrf_token %}
+      <div class="field"><label>Client Name</label>{{ form.name }}</div>
+      <div class="field"><label>Location</label>{{ form.location }}</div>
+      <div class="field"><label>Contact Number</label>{{ form.contact_number }}</div>
+      <div class="field"><label>Salesperson</label>{{ form.salesperson }}</div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('clientModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Client</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

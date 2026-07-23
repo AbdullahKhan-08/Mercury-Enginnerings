@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Backups & Export — Mercury Engineerings{% endblock %}
+{% block page_title %}Backups & Export{% endblock %}
+{% block page_subtitle %}Download your data as CSV, or export a client ledger{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Full Database Backup</h2>
+      <div class="sub">Exports Clients, Salespersons and Projects tables as CSV</div>
+    </div>
+    <a class="btn btn-primary" href="{% url 'solar:full_backup_download' %}">⇩ Download Full CSV Backup</a>
+  </div>
+  {% if backup_files %}
+  <div class="empty-note">Last backup: {{ backup_files.0.modified }} · {{ backup_files.0.size }}</div>
+  {% else %}
+  <div class="empty-note">No backups yet — click the button above to create one.</div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Export Project Ledger</h2>
+      <div class="sub">Filtered CSV export — printable transaction record</div>
+    </div>
+  </div>
+
+  <form method="get" action="{% url 'solar:ledger_export' %}" class="filter-bar">
+    <input type="date" name="start_date" />
+    <span style="color:var(--text-muted); font-size:12.5px;">to</span>
+    <input type="date" name="end_date" />
+    <select name="client">
+      <option value="">All Clients</option>
+      {% for c in clients %}
+      <option value="{{ c.pk }}">{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-teal">⇩ Export CSV</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Backup History</h2>
+      <div class="sub">Previous CSV backups generated from this system</div>
+    </div>
+  </div>
+
+  {% for f in backup_files %}
+  <div class="backup-row">
+    <div class="meta"><b>{{ f.name }}</b><span>{{ f.modified }} · {{ f.size }}</span></div>
+    <a class="btn btn-ghost btn-sm" href="{% url 'solar:download_backup_file' f.name %}">⇩ Download</a>
+  </div>
+  {% empty %}
+  <div class="empty-note">No backup files yet.</div>
+  {% endfor %}
+</section>
+{% endblock %}

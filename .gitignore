@@ -1,0 +1,36 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+*.log
+
+# Environment variables / secrets
+.env
+.env.local
+
+# Backups (generated CSVs — don't commit real client data)
+backups/*.csv
+!backups/.gitkeep
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Migrations (optional — uncomment only if you want to regenerate on each machine, NOT recommended normally)
+# */migrations/*.py
+# !*/migrations/__init__.py

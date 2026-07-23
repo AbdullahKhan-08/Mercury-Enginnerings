@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{% block title %}Mercury Engineerings{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand">
+        <img src="{% static 'img/logo.jpeg' %}" alt="Mercury Engineerings" class="brand-logo-full" />
+      </div>
+      <div class="brand-word">Mercury<span>ENGINEERINGS</span></div>
+    </div>
+
+    <div>
+      <div class="nav-section-label">Overview</div>
+      <nav>
+        <a class="nav-item {% if active == 'dashboard' %}active{% endif %}" href="{% url 'solar:dashboard' %}"><span class="ic">▦</span> Dashboard</a>
+      </nav>
+    </div>
+
+    <div>
+      <div class="nav-section-label">Manage</div>
+      <nav>
+        <a class="nav-item {% if active == 'salespersons' %}active{% endif %}" href="{% url 'solar:salesperson_list' %}"><span class="ic">◈</span> Salespersons</a>
+        <a class="nav-item {% if active == 'clients' %}active{% endif %}" href="{% url 'solar:client_list' %}"><span class="ic">◔</span> Clients</a>
+        <a class="nav-item {% if active == 'projects' %}active{% endif %}" href="{% url 'solar:project_list' %}"><span class="ic">▤</span> Projects</a>
+      </nav>
+    </div>
+
+    <div>
+      <div class="nav-section-label">Data</div>
+      <nav>
+        <a class="nav-item {% if active == 'import' %}active{% endif %}" href="{% url 'solar:import_excel' %}"><span class="ic">⇪</span> Import Excel</a>
+        <a class="nav-item {% if active == 'backups' %}active{% endif %}" href="{% url 'solar:backups' %}"><span class="ic">⇩</span> Backups &amp; Export</a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="avatar-sm">{{ request.user.username|slice:":1"|upper }}</div>
+      <div><b>{{ request.user.username }}</b><span>Mercury Engineerings</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+        <p>{% block page_subtitle %}{% endblock %}</p>
+      </div>
+      <div class="topbar-right">
+        {% block topbar_extra %}
+        <form class="search" method="get">
+        <span>⌕</span>
+        <input type="text" name="q" placeholder="Search" value="{{ request.GET.q }}" />
+        </form>
+        {% endblock %}
+      <div class="avatar">{{ request.user.username|slice:":1"|upper }}</div>
+      </div>
+      </div>
+      </div>
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{% static 'js/app.js' %}"></script>
+  <script src="{% static 'js/app.js' %}"></script>
+<script>
+  (function(){
+    const form = document.querySelector('.search');
+    if (form) {
+      const input = form.querySelector('input[name="q"]');
+      let timer;
+      input.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => form.submit(), 400);
+      });
+    }
+  })();
+</script>
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

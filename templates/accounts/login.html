@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Login — Mercury Engineerings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<style>
+  body{ align-items:center; justify-content:center; }
+  .login-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:32px 30px; width:360px; box-shadow: 0 10px 30px rgba(16,24,40,0.1);
+  }
+  .login-brand{ display:flex; align-items:center; gap:10px; margin-bottom:22px; }
+  .login-title{ font-size:17px; font-weight:700; margin-bottom:4px; }
+  .login-sub{ font-size:12.5px; color:var(--text-muted); margin-bottom:20px; }
+  .error-box{
+    background:#FEF3F2; border:1px solid #FDA29B; color:#B42318;
+    font-size:12.5px; padding:9px 12px; border-radius:7px; margin-bottom:14px;
+  }
+</style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark">M</div>
+      <div class="brand-word">Mercury<span>ENGINEERINGS</span></div>
+    </div>
+    <div class="login-title">Sign in</div>
+    <div class="login-sub">Enter your credentials to access the dashboard</div>
+
+    {% if form.errors %}
+    <div class="error-box">Invalid username or password. Try again.</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label>Username</label>
+        {{ form.username }}
+      </div>
+      <div class="field">
+        <label>Password</label>
+        {{ form.password }}
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Sign In</button>
+    </form>
+  </div>
+</body>
+</html>
